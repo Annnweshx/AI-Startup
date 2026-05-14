@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TERRA Studio — Biophilic Architecture & Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Karla:wght@300;400;500;600&family=Cormorant:ital,wght@1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5ede0;
+    --cream-dark: #e8dcc8;
+    --terracotta: #c4654a;
+    --terracotta-light: #d87a5e;
+    --terracotta-dark: #9e4a33;
+    --forest: #1c2e1e;
+    --forest-mid: #2d4a30;
+    --forest-light: #3d6640;
+    --sage: #7a9e7e;
+    --sage-light: #a8c5aa;
+    --gold: #b8963e;
+    --charcoal: #2a2a2a;
+    --white: #fefcf8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Karla', sans-serif;
+    background: var(--white);
+    color: var(--charcoal);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Custom Cursor ── */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--terracotta);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease-out, width 0.3s, height 0.3s, opacity 0.3s;
+    opacity: 0.6;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* ── Navigation ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 1.5rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(28,46,30,0.96);
+    backdrop-filter: blur(12px);
+    padding: 1rem 4rem;
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--white);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .nav-logo span { color: var(--terracotta); }
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Karla', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--terracotta);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--white); background: var(--terracotta);
+    border: none; padding: 0.65rem 1.5rem;
+    cursor: none; transition: background 0.3s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--terracotta-dark); }
+
+  /* ── Hero ── */
+  #hero {
+    height: 100vh; min-height: 700px;
+    background: var(--forest);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 40%, rgba(61,102,64,0.4) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 50% at 20% 70%, rgba(196,101,74,0.15) 0%, transparent 60%),
+      var(--forest);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image:
+      linear-gradient(rgba(245,237,224,1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,237,224,1) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 4rem 6rem;
+    max-width: 1200px;
+  }
+  .hero-eyebrow {
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--terracotta); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block;
+    width: 40px; height: 1px; background: var(--terracotta);
+  }
+  .hero-h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 8vw, 8rem);
+    font-weight: 300; line-height: 0.95;
+    color: var(--cream);
+    margin-bottom: 2rem;
+    opacity: 0; animation: fadeUp 1s ease 0.4s forwards;
+  }
+  .hero-h1 em {
+    font-style: italic; color: var(--sage-light);
+  }
+  .hero-sub {
+    font-size: 1rem; font-weight: 300;
+    color: rgba(245,237,224,0.55);
+    max-width: 460px; line-height: 1.7;
+    margin-bottom: 2.5rem;
+    opacity: 0; animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+  .hero-actions {
+    display: flex; align-items: center; gap: 2rem;
+    opacity: 0; animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+  .btn-primary {
+    display: inline-block;
+    padding: 1rem 2.5rem;
+    background: var(--terracotta);
+    color: var(--white);
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    text-decoration: none; transition: background 0.3s, transform 0.2s;
+    cursor: none;
+  }
+  .btn-primary:hover { background: var(--terracotta-dark); transform: translateY(-1px); }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    color: rgba(245,237,224,0.6);
+    font-size: 0.75rem; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    text-decoration: none; transition: color 0.3s;
+    cursor: none;
+  }
+  .btn-ghost:hover { color: var(--cream); }
+  .btn-ghost svg { transition: transform 0.3s; }
+  .btn-ghost:hover svg { transform: translateX(4px); }
+
+  .hero-scroll {
+    position: absolute; right: 4rem; bottom: 6rem;
+    display: flex; flex-direction: column; align-items: center; gap: 1rem;
+    opacity: 0; animation: fadeUp 0.8s ease 1.2s forwards;
+  }
+  .hero-scroll span {
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(245,237,224,0.35);
+    writing-mode: vertical-rl;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, rgba(245,237,224,0.35), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  .hero-stats {
+    position: absolute; right: 4rem; top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 2rem;
+    opacity: 0; animation: fadeIn 1s ease 1.4s forwards;
+  }
+  .stat-item { text-align: right; }
+  .stat-num {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 300;
+    color: var(--cream); line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,237,224,0.4);
+  }
+
+  /* ── Section Shared ── */
+  section { padding: 7rem 4rem; }
+  .section-tag {
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--terracotta);
+    display: flex; align-items: center; gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .section-tag::before {
+    content: ''; display: block;
+    width: 28px; height: 1px; background: var(--terracotta);
+  }
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+  .reveal-delay-4 { transition-delay: 0.6s; }
+
+  /* ── About ── */
+  #about {
+    background: var(--white);
+    padding: 7rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+    max-width: 100%;
+  }
+  .about-left { position: relative; }
+  .about-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12rem; font-weight: 300;
+    color: var(--cream-dark);
+    line-height: 1;
+    position: absolute;
+    top: -3rem; left: -2rem;
+    z-index: 0; user-select: none;
+  }
+  .about-img-wrap {
+    position: relative; z-index: 1;
+    height: 560px;
+    background: var(--forest-mid);
+    overflow: hidden;
+  }
+  .about-img-inner {
+    width: 100%; height: 100%;
+    background:
+      linear-gradient(135deg, var(--forest) 0%, var(--forest-light) 50%, var(--sage) 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-img-pattern {
+    width: 80%; height: 80%;
+    border: 1px solid rgba(245,237,224,0.15);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .about-img-pattern::before {
+    content: '';
+    position: absolute; inset: 20px;
+    border: 1px solid rgba(245,237,224,0.08);
+  }
+  .about-leaf {
+    width: 120px; height: 120px;
+    border-radius: 0 60% 0 60%;
+    background: rgba(122,158,126,0.25);
+    position: absolute;
+  }
+  .about-leaf:nth-child(1) { top: 30%; left: 25%; transform: rotate(45deg); }
+  .about-leaf:nth-child(2) { top: 45%; right: 20%; transform: rotate(135deg); width: 80px; height: 80px; background: rgba(196,101,74,0.2); }
+  .about-leaf:nth-child(3) { bottom: 25%; left: 40%; transform: rotate(225deg); width: 60px; height: 60px; }
+
+  .about-badge {
+    position: absolute; bottom: 2rem; right: -2rem;
+    background: var(--terracotta);
+    color: var(--white);
+    padding: 1.5rem 2rem;
+    z-index: 2;
+  }
+  .about-badge strong {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem; font-weight: 400; line-height: 1;
+  }
+  .about-badge span {
+    font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .about-right {}
+  .about-h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    font-weight: 400; line-height: 1.2;
+    color: var(--forest); margin-bottom: 1.5rem;
+  }
+  .about-h2 em { font-style: italic; color: var(--terracotta); }
+  .about-p {
+    font-size: 1rem; font-weight: 300;
+    line-height: 1.85; color: #555;
+    margin-bottom: 1.2rem;
+  }
+  .about-values {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-top: 2rem;
+  }
+  .value-item {
+    padding: 1.2rem;
+    border-left: 2px solid var(--sage-light);
+    background: rgba(168,197,170,0.08);
+  }
+  .value-item strong {
+    display: block;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--forest); margin-bottom: 0.3rem;
+  }
+  .value-item span { font-size: 0.85rem; color: #666; font-weight: 300; }
+
+  /* ── Services ── */
+  #services {
+    background: var(--forest);
+    padding: 7rem 4rem;
+  }
+  .services-header {
+    display: flex; align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 4rem;
+  }
+  .services-h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 4vw, 3.8rem);
+    font-weight: 300; line-height: 1.1;
+    color: var(--cream);
+  }
+  .services-h2 em { font-style: italic; color: var(--sage-light); }
+  .services-desc {
+    max-width: 320px;
+    font-size: 0.9rem; font-weight: 300;
+    color: rgba(245,237,224,0.5); line-height: 1.7;
+    text-align: right;
+  }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(245,237,224,0.08);
+  }
+  .service-card {
+    background: var(--forest);
+    padding: 2.5rem;
+    position: relative; overflow: hidden;
+    transition: background 0.4s;
+    cursor: none;
+  }
+  .service-card:hover { background: var(--forest-mid); }
+  .service-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--terracotta);
+    transition: width 0.5s ease;
+  }
+  .service-card:hover::before { width: 100%; }
+  .service-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem; font-weight: 300;
+    color: var(--terracotta); opacity: 0.7;
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+  }
+  .service-icon {
+    width: 48px; height: 48px;
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+  }
+  .service-h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 400;
+    color: var(--cream); margin-bottom: 1rem; line-height: 1.2;
+  }
+  .service-p {
+    font-size: 0.875rem; font-weight: 300;
+    color: rgba(245,237,224,0.45);
+    line-height: 1.7;
+  }
+  .service-link {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    margin-top: 2rem;
+    font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--terracotta); text-decoration: none;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .service-card:hover .service-link { opacity: 1; transform: translateY(0); }
+
+  /* ── Projects ── */
+  #projects { padding: 7rem 4rem; background: var(--cream); }
+  .projects-header { margin-bottom: 3rem; }
+  .projects-h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 4vw, 3.8rem);
+    font-weight: 400; line-height: 1.1;
+    color: var(--forest); margin-bottom: 0.5rem;
+  }
+  .projects-h2 em { font-style: italic; }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 1.5rem;
+  }
+  .project-card {
+    position: relative; overflow: hidden;
+    cursor: none;
+  }
+  .project-card:first-child { grid-row: span 2; }
+  .project-thumb {
+    width: 100%; height: 100%;
+    min-height: 280px;
+    position: relative; overflow: hidden;
+  }
+  .project-card:first-child .project-thumb { min-height: 560px; }
+  .project-bg {
+    position: absolute; inset: 0;
+    transition: transform 0.6s ease;
+  }
+  .project-card:hover .project-bg { transform: scale(1.05); }
+  .project-bg-1 { background: linear-gradient(135deg, #2d4a30 0%, #7a9e7e 60%, #a8c5aa 100%); }
+  .project-bg-2 { background: linear-gradient(135deg, #c4654a 0%, #d87a5e 50%, #b8963e 100%); }
+  .project-bg-3 { background: linear-gradient(135deg, #1c2e1e 0%, #3d6640 100%); }
+  .project-bg-4 { background: linear-gradient(135deg, #9e4a33 0%, #c4654a 60%, #d87a5e 100%); }
+  .project-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(28,46,30,0.9) 0%, transparent 60%);
+    display: flex; flex-direction: column;
+    justify-content: flex-end; padding: 2rem;
+  }
+  .project-cat {
+    font-size: 0.65rem; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--sage-light); margin-bottom: 0.5rem;
+  }
+  .project-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 400;
+    color: var(--cream); line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  .project-card:first-child .project-title { font-size: 2.2rem; }
+  .project-year {
+    font-size: 0.75rem; color: rgba(245,237,224,0.5);
+  }
+  .project-arrow {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    width: 40px; height: 40px;
+    background: var(--terracotta);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0.8);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .project-card:hover .project-arrow { opacity: 1; transform: scale(1); }
+
+  /* ── Testimonial ── */
+  #testimonial {
+    background: var(--terracotta);
+    padding: 6rem 4rem;
+    text-align: center;
+  }
+  .testimonial-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 300; font-style: italic;
+    color: var(--white);
+    max-width: 900px; margin: 0 auto 2rem;
+    line-height: 1.4;
+  }
+  .testimonial-author {
+    font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+  }
+  .testimonial-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8rem; line-height: 0.5;
+    color: rgba(255,255,255,0.12);
+    display: block; margin-bottom: 1rem;
+  }
+
+  /* ── Team ── */
+  #team { padding: 7rem 4rem; background: var(--white); }
+  .team-h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 4vw, 3.8rem);
+    font-weight: 400; color: var(--forest);
+    margin-bottom: 3rem; line-height: 1.1;
+  }
+  .team-h2 em { font-style: italic; color: var(--terracotta); }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+  .team-card { cursor: none; }
+  .team-portrait {
+    height: 320px; overflow: hidden;
+    position: relative; margin-bottom: 1.2rem;
+  }
+  .team-portrait-bg {
+    position: absolute; inset: 0;
+    transition: transform 0.5s ease;
+  }
+  .team-card:hover .team-portrait-bg { transform: scale(1.04); }
+  .portrait-1 { background: linear-gradient(160deg, var(--sage) 0%, var(--forest-mid) 100%); }
+  .portrait-2 { background: linear-gradient(160deg, var(--terracotta-dark) 0%, var(--terracotta-light) 100%); }
+  .portrait-3 { background: linear-gradient(160deg, var(--forest) 0%, var(--sage) 100%); }
+  .portrait-4 { background: linear-gradient(160deg, var(--gold) 0%, var(--terracotta) 100%); }
+  .team-portrait-inner {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 5rem; font-weight: 300;
+    color: rgba(245,237,224,0.3);
+  }
+  .team-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 400;
+    color: var(--forest); margin-bottom: 0.2rem;
+  }
+  .team-role {
+    font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--terracotta);
+  }
+
+  /* ── Process ── */
+  #process { padding: 7rem 4rem; background: var(--forest-mid); }
+  .process-header { text-align: center; margin-bottom: 4rem; }
+  .process-h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 4vw, 3.8rem);
+    font-weight: 300; color: var(--cream); line-height: 1.1;
+  }
+  .process-h2 em { font-style: italic; color: var(--sage-light); }
+  .process-steps {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0; position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute; top: 2rem; left: 12.5%; right: 12.5%;
+    height: 1px; background: rgba(245,237,224,0.12);
+  }
+  .process-step { padding: 2rem; text-align: center; }
+  .step-num {
+    width: 64px; height: 64px;
+    border: 1px solid rgba(245,237,224,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 300;
+    color: var(--sage-light);
+    background: var(--forest-mid);
+    position: relative; z-index: 1;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .process-step:hover .step-num {
+    border-color: var(--terracotta);
+    background: rgba(196,101,74,0.1);
+    color: var(--terracotta);
+  }
+  .step-h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 400;
+    color: var(--cream); margin-bottom: 0.7rem;
+  }
+  .step-p {
+    font-size: 0.82rem; font-weight: 300;
+    color: rgba(245,237,224,0.4); line-height: 1.6;
+  }
+
+  /* ── Contact ── */
+  #contact { padding: 7rem 4rem; background: var(--white); }
+  .contact-wrap {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: start;
+  }
+  .contact-left {}
+  .contact-h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 4vw, 3.8rem);
+    font-weight: 400; color: var(--forest); line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+  .contact-h2 em { font-style: italic; color: var(--terracotta); }
+  .contact-p {
+    font-size: 0.95rem; font-weight: 300;
+    color: #666; line-height: 1.7; margin-bottom: 2.5rem;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 1.2rem; }
+  .contact-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+  }
+  .contact-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: rgba(196,101,74,0.1);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .contact-icon svg { color: var(--terracotta); }
+  .contact-detail strong {
+    display: block;
+    font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--forest); margin-bottom: 0.2rem;
+  }
+  .contact-detail span { font-size: 0.9rem; color: #666; font-weight: 300; }
+
+  .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group label {
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--forest);
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 0.9rem 1rem;
+    border: 1px solid #ddd;
+    background: var(--white);
+    font-family: 'Karla', sans-serif;
+    font-size: 0.9rem; font-weight: 300;
+    color: var(--charcoal);
+    outline: none; transition: border-color 0.3s;
+    resize: none;
+    cursor: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--terracotta);
+  }
+  .form-group textarea { height: 120px; }
+  .btn-submit {
+    padding: 1rem 2rem;
+    background: var(--forest);
+    color: var(--cream);
+    border: none;
+    font-family: 'Karla', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    cursor: none; transition: background 0.3s;
+    align-self: flex-start;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .btn-submit:hover { background: var(--forest-light); }
+  .btn-submit svg { transition: transform 0.3s; }
+  .btn-submit:hover svg { transform: translateX(4px); }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--charcoal);
+    padding: 4rem 4rem 2rem;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(245,237,224,0.08);
+  }
+  .footer-brand {}
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--cream); margin-bottom: 1rem;
+  }
+  .footer-logo span { color: var(--terracotta); }
+  .footer-tagline {
+    font-size: 0.85rem; font-weight: 300;
+    color: rgba(245,237,224,0.4); line-height: 1.7;
+    max-width: 260px; margin-bottom: 1.5rem;
+  }
+  .social-links { display: flex; gap: 0.8rem; }
+  .social-link {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(245,237,224,0.12);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(245,237,224,0.4);
+    text-decoration: none; font-size: 0.8rem;
+    transition: border-color 0.3s, color 0.3s;
+    cursor: none;
+  }
+  .social-link:hover { border-color: var(--terracotta); color: var(--terracotta); }
+  .footer-col h4 {
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(245,237,224,0.5); margin-bottom: 1.2rem;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+  .footer-col ul li a {
+    font-size: 0.85rem; font-weight: 300;
+    color: rgba(245,237,224,0.55); text-decoration: none;
+    transition: color 0.3s; cursor: none;
+  }
+  .footer-col ul li a:hover { color: var(--cream); }
+  .footer-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-copy {
+    font-size: 0.75rem; color: rgba(245,237,224,0.25);
+  }
+  .footer-legal {
+    display: flex; gap: 2rem;
+  }
+  .footer-legal a {
+    font-size: 0.75rem; color: rgba(245,237,224,0.25);
+    text-decoration: none; cursor: none; transition: color 0.3s;
+  }
+  .footer-legal a:hover { color: rgba(245,237,224,0.5); }
+
+  /* ── Marquee Strip ── */
+  .marquee-strip {
+    background: var(--terracotta);
+    padding: 0.9rem 0; overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-inner {
+    display: inline-flex; gap: 3rem;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-item {
+    font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    flex-shrink: 0;
+  }
+  .marquee-dot {
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* ── Keyframes ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.8; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ── Hamburger (mobile hint) ── */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 2rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 2rem; }
+    #about { grid-template-columns: 1fr; gap: 3rem; padding: 5rem 2rem; }
+    .about-num { font-size: 6rem; }
+    .about-badge { right: 0; }
+    .services-grid { grid-template-columns: 1fr; }
+    .services-header { flex-direction: column; gap: 1rem; }
+    .services-desc { text-align: left; max-width: 100%; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .project-card:first-child { grid-row: auto; }
+    .team-grid { grid-template-columns: repeat(2, 1fr); }
+    .process-steps { grid-template-columns: repeat(2, 1fr); }
+    .process-steps::before { display: none; }
+    .contact-wrap { grid-template-columns: 1fr; gap: 3rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .hero-stats { display: none; }
+    .hero-h1 { font-size: 3.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">TERRA<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Start a Project</a>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-stats">
+    <div class="stat-item reveal">
+      <span class="stat-num">240+</span>
+      <span class="stat-label">Projects Built</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <span class="stat-num">18</span>
+      <span class="stat-label">Design Awards</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <span class="stat-num">32</span>
+      <span class="stat-label">Countries</span>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Sustainable Architecture</p>
+    <h1 class="hero-h1">
+      Design that<br>
+      breathes with<br>
+      <em>nature.</em>
+    </h1>
+    <p class="hero-sub">We craft living spaces rooted in ecology, shaped by light, and built to endure — where architecture and the natural world become one.</p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn-primary">View Our Work</a>
+      <a href="#about" class="btn-ghost">
+        Our Philosophy
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span class="marquee-item">Biophilic Design</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Sustainable Architecture</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Interior Ecosystems</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Regenerative Urbanism</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Living Structures</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Earth Materials</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Biophilic Design</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Sustainable Architecture</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Interior Ecosystems</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Regenerative Urbanism</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Living Structures</span>
+    <span class="marquee-dot">✦</span>
+    <span class="marquee-item">Earth Materials</span>
+    <span class="marquee-dot">✦</span>
+  </div>
+</div>
+
+<!-- About -->
+<section id="about">
+  <div class="about-left reveal">
+    <div class="about-num">01</div>
+    <div class="about-img-wrap">
+      <div class="about-img-inner">
+        <div class="about-img-pattern">
+          <div class="about-leaf"></div>
+          <div class="about-leaf"></div>
+          <div class="about-leaf"></div>
+        </div>
+      </div>
+    </div>
+    <div class="about-badge">
+      <strong>2009</strong>
+      <span>Founded in Oslo</span>
+    </div>
+  </div>
+  <div class="about-right">
+    <p class="section-tag reveal">About Us</p>
+    <h2 class="about-h2 reveal reveal-delay-1">We build homes that <em>heal</em> their inhabitants.</h2>
+    <p class="about-p reveal reveal-delay-2">TERRA Studio was founded on a single belief: that architecture should not fight nature — it should be an extension of it. We blend ancient building wisdom with cutting-edge sustainable engineering to create structures that feel inevitable, as if they were always meant to be there.</p>
+    <p class="about-p reveal reveal-delay-2">Every project begins not with blueprints, but with the land. We listen to the topography, the light, the existing ecology — and then we design around it. Our buildings breathe, adapt, and age gracefully.</p>
+    <div class="about-values reveal reveal-delay-3">
+      <div class="value-item">
+        <strong>Earth-First</strong>
+        <span>All materials sourced within 300km</span>
+      </div>
+      <div class="value-item">
+        <strong>Net-Positive</strong>
+        <span>Buildings that generate more than they consume</span>
+      </div>
+      <div class="value-item">
+        <strong>Human-Scale</strong>
+        <span>Designed for how people actually live</span>
+      </div>
+      <div class="value-item">
+        <strong>Timeless</strong>
+        <span>No trends — only enduring beauty</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services">
+  <div class="services-header">
+    <div>
+      <p class="section-tag reveal" style="color: var(--sage-light);">
+        <span style="color:var(--sage-light);">—</span> What We Do
+      </p>
+      <h2 class="services-h2 reveal reveal-delay-1">Our areas of<br><em>expertise.</em></h2>
+    </div>
+    <p class="services-desc reveal reveal-delay-2">Each discipline connects — architecture, interiors, and landscape are never separate in our studio.</p>
+  </div>
+  <div class="services-grid">
+
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="rgba(168,197,170,0.7)" stroke-width="1.2">
+        <rect x="6" y="28" width="36" height="14"/><polygon points="4,28 24,8 44,28"/>
+        <rect x="18" y="32" width="12" height="10"/>
+      </svg>
+      <h3 class="service-h3">Residential Architecture</h3>
+      <p class="service-p">Private homes and retreats crafted around the rhythms of daily life. From urban sanctuaries to remote countryside retreats — every space is singular.</p>
+      <a href="#contact" class="service-link">
+        Inquire <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="rgba(168,197,170,0.7)" stroke-width="1.2">
+        <rect x="4" y="16" width="40" height="26"/><rect x="4" y="10" width="40" height="6"/>
+        <line x1="4" y1="22" x2="44" y2="22"/><line x1="16" y1="22" x2="16" y2="42"/>
+        <line x1="32" y1="22" x2="32" y2="42"/>
+      </svg>
+      <h3 class="service-h3">Commercial Spaces</h3>
+      <p class="service-p">Offices, hospitality venues, and retail environments designed to inspire productivity, connection, and well-being through biophilic principles.</p>
+      <a href="#contact" class="service-link">
+        Inquire <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="rgba(168,197,170,0.7)" stroke-width="1.2">
+        <path d="M8 40 Q16 24 24 20 Q32 16 40 8"/>
+        <circle cx="24" cy="28" r="6"/><circle cx="12" cy="36" r="3"/>
+        <circle cx="36" cy="16" r="3"/>
+      </svg>
+      <h3 class="service-h3">Landscape Integration</h3>
+      <p class="service-p">Seamless transitions between built and natural environments. We design gardens, terraces, and green roofs as fundamental extensions of indoor living.</p>
+      <a href="#contact" class="service-link">
+        Inquire <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-num">04</div>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="rgba(168,197,170,0.7)" stroke-width="1.2">
+        <rect x="8" y="8" width="32" height="32" rx="2"/>
+        <line x1="8" y1="18" x2="40" y2="18"/><line x1="18" y1="18" x2="18" y2="40"/>
+        <circle cx="28" cy="29" r="5"/>
+      </svg>
+      <h3 class="service-h3">Interior Design</h3>
+      <p class="service-p">Interiors curated from natural materials — stone, wood, clay, and linen — arranged to nurture calm, purpose, and connection to place.</p>
+      <a href="#contact" class="service-link">
+        Inquire <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">05</div>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="rgba(168,197,170,0.7)" stroke-width="1.2">
+        <circle cx="24" cy="24" r="18"/>
+        <path d="M24 6 Q30 16 30 24 Q30 32 24 42 Q18 32 18 24 Q18 16 24 6Z"/>
+        <line x1="6" y1="24" x2="42" y2="24"/>
+      </svg>
+      <h3 class="service-h3">Sustainability Consulting</h3>
+      <p class="service-p">Passive design strategies, carbon lifecycle assessment, regenerative material sourcing, and net-zero certification for existing and new structures.</p>
+      <a href="#contact" class="service-link">
+        Inquire <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">06</div>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="rgba(168,197,170,0.7)" stroke-width="1.2">
+        <rect x="6" y="22" width="16" height="20"/><rect x="26" y="14" width="16" height="28"/>
+        <rect x="10" y="10" width="8" height="12"/><rect x="30" y="6" width="8" height="8"/>
+        <line x1="6" y1="42" x2="42" y2="42"/>
+      </svg>
+      <h3 class="service-h3">Urban Regeneration</h3>
+      <p class="service-p">Transforming underutilised urban spaces into vibrant, green community ecosystems — reclaiming the city for people, biodiversity, and resilience.</p>
+      <a href="#contact" class="service-link">
+        Inquire <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- Projects -->
+<section id="projects">
+  <div class="projects-header">
+    <p class="section-tag reveal">Selected Work</p>
+    <h2 class="projects-h2 reveal reveal-delay-1">Projects that<br><em>live and breathe.</em></h2>
+  </div>
+  <div class="projects-grid">
+
+    <div class="project-card reveal">
+      <div class="project-thumb">
+        <div class="project-bg project-bg-1"></div>
+        <div class="project-overlay">
+          <span class="project-cat">Residential — Norway</span>
+          <h3 class="project-title">The Moss House</h3>
+          <span class="project-year">2023 · Awarded BREEAM Outstanding</span>
+        </div>
+        <div class="project-arrow">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal reveal-delay-1">
+      <div class="project-thumb">
+        <div class="project-bg project-bg-2"></div>
+        <div class="project-overlay">
+          <span class="project-cat">Hospitality — Portugal</span>
+          <h3 class="project-title">Alentejo Eco Lodge</h3>
+          <span class="project-year">2022</span>
+        </div>
+        <div class="project-arrow">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal reveal-delay-2">
+      <div class="project-thumb">
+        <div class="project-bg project-bg-3"></div>
+        <div class="project-overlay">
+          <span class="project-cat">Urban — Japan</span>
+          <h3 class="project-title">Kyoto Green Terrace</h3>
+          <span class="project-year">2024</span>
+        </div>
+        <div class="project-arrow">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal reveal-delay-3">
+      <div class="project-thumb">
+        <div class="project-bg project-bg-4"></div>
+        <div class="project-overlay">
+          <span class="project-cat">Cultural — Morocco</span>
+          <h3 class="project-title">Marrakech Arts Pavilion</h3>
+          <span class="project-year">2023</span>
+        </div>
+        <div class="project-arrow">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Testimonial -->
+<section id="testimonial">
+  <span class="testimonial-mark">"</span>
+  <blockquote class="testimonial-quote reveal">
+    TERRA didn't just design our home — they designed the way we live. Walking in each morning feels like stepping into the forest. It changed everything.
+  </blockquote>
+  <p class="testimonial-author reveal reveal-delay-1">— Elise Karlsen, Client · Oslo Residence, 2023</p>
+</section>
+
+<!-- Process -->
+<section id="process">
+  <div class="process-header">
+    <p class="section-tag reveal" style="justify-content:center; color: var(--sage-light);">How We Work</p>
+    <h2 class="process-h2 reveal reveal-delay-1">A deliberate,<br><em>unhurried</em> process.</h2>
+  </div>
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-num">01</div>
+      <h3 class="step-h3">Listen & Discover</h3>
+      <p class="step-p">We begin by understanding you — your life, aspirations, relationship to place, and what home truly means to you.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <h3 class="step-h3">Site & Ecology</h3>
+      <p class="step-p">We study the land deeply — its light, topography, microclimates, and native ecology — before a single line is drawn.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <h3 class="step-h3">Design & Refine</h3>
+      <p class="step-p">Iterative, collaborative design development — from first sketch to technical drawings — with your voice at every stage.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="step-num">04</div>
+      <h3 class="step-h3">Build & Steward</h3>
+      <p class="step-p">We remain closely involved through construction and beyond — ensuring your building is cared for as it matures over time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Team -->
+<section id="team">
+  <p class="section-tag reveal">The People</p>
+  <h2 class="team-h2 reveal reveal-delay-1">Meet the <em>makers.</em></h2>
+  <div class="team-grid">
+    <div class="team-card reveal">
+      <div class="team-portrait">
+        <div class="team-portrait-bg portrait-1"></div>
+        <div class="team-portrait-inner">A</div>
+      </div>
+      <p class="team-name">Astrid Veldmann</p>
+      <p class="team-role">Founder & Principal Architect</p>
+    </div>
+    <div class="team-card reveal reveal-delay-1">
+      <div class="team-portrait">
+        <div class="team-portrait-bg portrait-2"></div>
+        <div class="team-portrait-inner">R</div>
+      </div>
+      <p class="team-name">Rafael Monteiro</p>
+      <p class="team-role">Head of Landscape Design</p>
+    </div>
+    <div class="team-card reveal reveal-delay-2">
+      <div class="team-portrait">
+        <div class="team-portrait-bg portrait-3"></div>
+        <div class="team-portrait-inner">Y</div>
+      </div>
+      <p class="team-name">Yuki Tanaka</p>
+      <p class="team-role">Sustainability Lead</p>
+    </div>
+    <div class="team-card reveal reveal-delay-3">
+      <div class="team-portrait">
+        <div class="team-portrait-bg portrait-4"></div>
+        <div class="team-portrait-inner">S</div>
+      </div>
+      <p class="team-name">Sofía Ibarra</p>
+      <p class="team-role">Interior Design Director</p>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="contact-wrap">
+    <div class="contact-left">
+      <p class="section-tag reveal">Get in Touch</p>
+      <h2 class="contact-h2 reveal reveal-delay-1">Let's build something <em>extraordinary</em> together.</h2>
+      <p class="contact-p reveal reveal-delay-2">We take on a small number of projects each year to ensure every client receives our full attention. Tell us about your vision — we'd love to listen.</p>
+      <div class="contact-info reveal reveal-delay-3">
+        <div class="contact-item">
+          <div class="contact-icon">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <div class="contact-detail">
+            <strong>Studio</strong>
+            <span>Bygdøy Allé 12, Oslo, Norway</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </div>
+          <div class="contact-detail">
+            <strong>Email</strong>
+            <span>hello@terrastudio.no</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          </div>
+          <div class="contact-detail">
+            <strong>Phone</strong>
+            <span>+47 22 44 88 60</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="Elise Karlsen">
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="elise@example.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="project">Project Type</label>
+          <select id="project">
+            <option value="">Select a service...</option>
+            <option>Residential Architecture</option>
+            <option>Commercial Spaces</option>
+            <option>Landscape Integration</option>
+            <option>Interior Design</option>
+            <option>Sustainability Consulting</option>
+            <option>Urban Regeneration</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="location">Project Location</label>
+            <input type="text" id="location" placeholder="Oslo, Norway">
+          </div>
+          <div class="form-group">
+            <label for="budget">Approximate Budget</label>
+            <select id="budget">
+              <option value="">Select range...</option>
+              <option>€250,000 – €500,000</option>
+              <option>€500,000 – €1M</option>
+              <option>€1M – €5M</option>
+              <option>€5M+</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="message">Tell Us About Your Vision</label>
+          <textarea id="message" placeholder="Describe your project, the land, what you're hoping to build, how you want to live in it..."></textarea>
+        </div>
+        <button class="btn-submit" onclick="handleSubmit()">
+          Send Enquiry
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">TERRA<span>.</span></div>
+      <p class="footer-tagline">Architecture rooted in ecology, shaped by light, and built to endure across generations.</p>
+      <div class="social-links">
+        <a href="#" class="social-link">in</a>
+        <a href="#" class="social-link">ig</a>
+        <a href="#" class="social-link">be</a>
+        <a href="#" class="social-link">pt</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Studio</h4>
+      <ul>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#team">Our Team</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#">Awards</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Residential</a></li>
+        <li><a href="#services">Commercial</a></li>
+        <li><a href="#services">Landscape</a></li>
+        <li><a href="#services">Interiors</a></li>
+        <li><a href="#services">Consulting</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <ul>
+        <li><a href="#contact">Start a Project</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Open Source</a></li>
+        <li><a href="#">Newsletter</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 TERRA Studio AS. All rights reserved. Oslo, Norway.</p>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Cookie Settings</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animate() {
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animate);
+  })();
+  document.querySelectorAll('a, button, .service-card, .project-card, .team-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+      cursor.style.background = 'var(--forest)';
+      ring.style.width = '60px'; ring.style.height = '60px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      cursor.style.background = 'var(--terracotta)';
+      ring.style.width = '36px'; ring.style.height = '36px';
+    });
+  });
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 80);
+  });
+
+  // Scroll Reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Contact form
+  function handleSubmit() {
+    const btn = document.querySelector('.btn-submit');
+    btn.textContent = '✓  Message Sent!';
+    btn.style.background = 'var(--forest-light)';
+    setTimeout(() => {
+      btn.innerHTML = 'Send Enquiry <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+      btn.style.background = '';
+    }, 3000);
+  }
+</script>
+</body>
+</html>
